@@ -1,0 +1,172 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>PaperSearch</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+</head>
+<body class="bg-white text-black">
+
+  <!-- Header -->
+  <header class="border-b border-gray-200 px-6 py-4">
+    <div class="max-w-6xl mx-auto flex items-center justify-start">
+      <span class="text-lg font-bold text-black">PaperSearch</span>
+    </div>
+  </header>
+
+  <main class="max-w-6xl mx-auto px-6 py-10">
+
+    <!-- Hero -->
+    <section class="text-center max-w-3xl mx-auto mb-8">
+      <h1 class="text-3xl md:text-4xl font-bold text-black mb-2">Find Related Papers</h1>
+      <p class="text-gray-600 mb-6">Type in plain English what you are looking for.</p>
+
+      <div class="flex flex-col sm:flex-row gap-2">
+        <input
+          id="searchInput"
+          type="text"
+          placeholder="e.g. papers about transformers for summarization"
+          class="flex-1 border border-gray-300 rounded px-4 py-3 text-base text-black focus:outline-none focus:border-blue-600"
+        />
+        <button
+          id="searchBtn"
+          type="button"
+          class="bg-blue-600 text-white font-medium px-6 py-3 rounded hover:bg-blue-700"
+        >
+          Search
+        </button>
+      </div>
+    </section>
+
+    <!-- Optional Filters -->
+    <section class="max-w-3xl mx-auto mb-12">
+      <p class="text-xs font-semibold uppercase text-gray-500 mb-2">Optional Filters</p>
+      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+        <select id="yearFilter" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black">
+          <option value="all">Year Range: All (1990-2026)</option>
+          <option value="2020-2026">2020 - 2026</option>
+          <option value="2015-2019">2015 - 2019</option>
+          <option value="1990-2014">1990 - 2014</option>
+        </select>
+
+        <select id="venueFilter" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black">
+          <option value="all">Venue: All</option>
+          <option value="NAACL">NAACL</option>
+          <option value="ACL">ACL</option>
+          <option value="EMNLP">EMNLP</option>
+          <option value="NeurIPS">NeurIPS</option>
+        </select>
+
+        <select id="clusterFilter" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black">
+          <option value="all">Topic Cluster: All Clusters</option>
+        </select>
+      </div>
+    </section>
+
+    <!-- Results -->
+    <section>
+      <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-6">
+        <h2 class="text-xl font-bold text-black">Results</h2>
+        <span id="resultsCount" class="text-sm text-gray-500"></span>
+      </div>
+
+      <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+    </section>
+
+  </main>
+
+  <script src="mock.js"></script>
+  <script>
+    const searchInput = document.getElementById("searchInput");
+    const searchBtn = document.getElementById("searchBtn");
+    const yearFilter = document.getElementById("yearFilter");
+    const venueFilter = document.getElementById("venueFilter");
+    const clusterFilter = document.getElementById("clusterFilter");
+    const resultsGrid = document.getElementById("resultsGrid");
+    const resultsCount = document.getElementById("resultsCount");
+
+    function initClusterOptions() {
+      if (typeof CLUSTERS === "undefined") return;
+      CLUSTERS.forEach((cluster) => {
+        const option = document.createElement("option");
+        option.value = String(cluster.id);
+        option.textContent = `Cluster ${cluster.id}: ${cluster.label}`;
+        clusterFilter.appendChild(option);
+      });
+    }
+
+    // Hook for Mohamed's Modal implementation
+    function openPaperModal(paperId) {
+      const paper = PAPERS.find((p) => String(p.id) === String(paperId));
+      if (!paper) return;
+      console.log("openPaperModal:", paper.id, paper.title);
+    }
+
+    function PaperCard(paper) {
+      const authors = Array.isArray(paper.authors) ? paper.authors.join(", ") : "";
+      return `
+        <article class="border border-gray-200 rounded p-5 flex flex-col justify-between bg-white">
+          <div>
+            <h3 class="font-bold text-base text-black mb-1" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+              ${paper.title}
+            </h3>
+            <p class="text-xs text-gray-600 mb-2 truncate">${authors}</p>
+            <p class="text-xs text-gray-500 mb-3">${paper.year} &bull; ${paper.venue} &bull; ${paper.citations} citations</p>
+            <p class="text-sm text-gray-800 mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+              ${paper.abstract}
+            </p>
+          </div>
+          <div>
+            <a href="javascript:void(0)" onclick="openPaperModal('${paper.id}')" class="text-sm font-medium text-blue-600 hover:underline">
+              View Details
+            </a>
+          </div>
+        </article>
+      `;
+    }
+
+    function renderResults() {
+      const q = searchInput.value.trim().toLowerCase();
+      const yearVal = yearFilter.value;
+      const venueVal = venueFilter.value;
+      const clusterVal = clusterFilter.value;
+
+      const filtered = PAPERS.filter((paper) => {
+        const matchQuery =
+          !q ||
+          paper.title.toLowerCase().includes(q) ||
+          paper.abstract.toLowerCase().includes(q) ||
+          paper.authors.join(" ").toLowerCase().includes(q);
+
+        let matchYear = true;
+        if (yearVal !== "all") {
+          const [minY, maxY] = yearVal.split("-").map(Number);
+          matchYear = paper.year >= minY && paper.year <= maxY;
+        }
+
+        const matchVenue = venueVal === "all" || paper.venue === venueVal;
+        const matchCluster = clusterVal === "all" || String(paper.cluster_id) === clusterVal;
+
+        return matchQuery && matchYear && matchVenue && matchCluster;
+      });
+
+      resultsCount.textContent = `${filtered.length} papers`;
+      resultsGrid.innerHTML = filtered.length
+        ? filtered.map(PaperCard).join("")
+        : `<p class="col-span-full text-sm text-gray-500">No papers match the current filters.</p>`;
+    }
+
+    searchBtn.addEventListener("click", renderResults);
+    searchInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") renderResults();
+    });
+    yearFilter.addEventListener("change", renderResults);
+    venueFilter.addEventListener("change", renderResults);
+    clusterFilter.addEventListener("change", renderResults);
+
+    initClusterOptions();
+    renderResults();
+  </script>
+</body>
+</html>
