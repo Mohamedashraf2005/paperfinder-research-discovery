@@ -4,53 +4,305 @@
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
   <title>PaperSearch</title>
-  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link rel="stylesheet" href="https://fonts.googleapis.com/css2?family=Fredoka:wght@400;500;600;700&amp;display=swap" />
+  <style>
+    /* Wine & Ivory */
+    :root {
+      --wine: #8A304A;
+      --ivory: #FAF6EF;
+      --paper: #FFFEFA;
+      --ink: #302120;
+      --muted: #725D59;
+      --line: #E4D8CC;
+      --rose: #FAE6EB;
+      --outline: 2px solid var(--wine);
+      --shadow: 4px 4px 0 var(--wine);
+      --radius: 20px;
+      --pill: 999px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; }
+    body, h1, h2, h3, p, ol { margin: 0; }
+    body {
+      background: var(--ivory);
+      color: var(--ink);
+      font: 400 1rem/1.5 "Fredoka", system-ui, sans-serif;
+    }
+    input, select, button { font: inherit; color: inherit; }
+    button, select { cursor: pointer; }
+    button { background: transparent; border: 0; padding: 0; }
+    h1, h2, h3, .card-title { font-weight: 600; line-height: 1.2; }
+    h2 { font-size: clamp(1.45rem, 3vw, 1.8rem); letter-spacing: -.02em; }
+    h3, .card-title { font-size: 1.2rem; line-height: 1.3; }
+    :focus-visible { outline: 3px solid var(--wine); outline-offset: 3px; }
+    ::selection { background: var(--wine); color: var(--paper); }
+    .hidden, [hidden] { display: none; }
+    .overflow-hidden { overflow: hidden; }
+    .muted { color: var(--muted); }
+    .wrap { width: min(1120px, 90%); margin-inline: auto; }
+    header { background: var(--wine); color: var(--paper); }
+    .brand { padding-block: 14px; font-weight: 600; font-size: 1.5rem; letter-spacing: -.025em; }
+    main { padding-block: clamp(32px, 4vw, 52px) 64px; }
+
+    /* Search and filters */
+    .hero, .filters { max-width: 800px; margin-inline: auto; }
+    .hero { text-align: center; }
+    h1 {
+      font-size: clamp(2rem, 5vw, 3rem);
+      font-weight: 700;
+      color: var(--wine);
+      letter-spacing: -.035em;
+    }
+    .hero p { margin: 6px 0 22px; font-size: 1.1rem; }
+    .search-row { display: flex; gap: 10px; }
+    #searchInput, #searchBtn, select {
+      border: var(--outline);
+      border-radius: var(--pill);
+      background-color: var(--paper);
+      min-width: 0;
+    }
+    #searchInput {
+      flex: 1;
+      text-overflow: ellipsis;
+      padding: 13px 20px 13px 48px;
+      background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 24 24' fill='none' stroke='%238A304A' stroke-width='2' stroke-linecap='round'%3E%3Ccircle cx='10' cy='10' r='7'/%3E%3Cpath d='m15.5 15.5 5 5'/%3E%3C/svg%3E") no-repeat 17px center / 21px;
+    }
+    #searchInput::placeholder { color: var(--muted); opacity: 1; text-overflow: ellipsis; }
+    #searchBtn { background: var(--wine); color: white; font-size: 1.1rem; font-weight: 600; padding: 10px 32px; }
+    .filters { margin-block: 22px 42px; }
+    .filter-label { color: var(--muted); text-transform: uppercase; font-size: .8rem; font-weight: 600; letter-spacing: .09em; margin-bottom: 8px; }
+    .filter-row { display: grid; grid-template-columns: 1fr .8fr 1.25fr; gap: 12px; }
+    select {
+      appearance: none;
+      width: 100%;
+      min-height: 44px;
+      font-size: .95rem;
+      padding: 8px 36px 8px 16px;
+      text-overflow: ellipsis;
+      background: var(--paper) url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 16 16'%3E%3Cpath d='M3 6l5 5 5-5' stroke='%238A304A' fill='none' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'/%3E%3C/svg%3E") no-repeat right 14px center / 16px;
+    }
+
+    /* Shared section and card layout */
+    .section { margin-top: 54px; }
+    .section-head { display: flex; align-items: center; justify-content: space-between; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+    .card-grid { display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 24px; }
+    .card, #paper-panel {
+      background: var(--paper);
+      border: var(--outline);
+      box-shadow: var(--shadow);
+      border-radius: var(--radius);
+      padding: 20px;
+      overflow-wrap: anywhere;
+    }
+    .card { display: flex; flex-direction: column; min-width: 0; text-align: left; }
+    .empty { grid-column: 1 / -1; }
+    .paper-card { justify-content: space-between; gap: 18px; }
+    .authors, .publication { color: var(--muted); font-size: .9rem; }
+    .authors { margin-top: 8px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; }
+    .paper-card h3, .excerpt { display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+    .excerpt { margin-top: 12px; line-height: 1.6; }
+    .details, .tag, .badge {
+      display: inline-block;
+      background: var(--rose);
+      color: var(--wine);
+      border-radius: var(--pill);
+      font-weight: 500;
+      text-decoration: none;
+    }
+    .details { padding: 8px 16px; font-size: .95rem; }
+    .badge { padding: 5px 13px; font-size: .9rem; }
+
+    /* Paper details */
+    #paper-modal {
+      position: fixed;
+      inset: 0;
+      z-index: 50;
+      background: rgb(48 33 32 / 48%);
+      padding-inline: 5%;
+    }
+    #paper-panel {
+      position: relative;
+      top: 50%;
+      transform: translateY(-50%);
+      max-width: 1120px;
+      margin-inline: auto;
+      max-height: 90vh;
+      max-height: 90dvh;
+      overflow-y: auto;
+      overscroll-behavior: contain;
+      padding: clamp(18px, 3vw, 32px);
+    }
+    .modal-head { display: flex; align-items: flex-start; justify-content: space-between; gap: 16px; }
+    #paper-title { color: var(--wine); outline: none; }
+    #close-paper {
+      flex: none;
+      width: 44px;
+      height: 44px;
+      border: var(--outline);
+      border-radius: 50%;
+      background: var(--rose);
+      color: var(--wine);
+      font-size: 1.65rem;
+      line-height: 1;
+    }
+    #paper-meta { margin-top: 6px; color: var(--muted); }
+    #paper-panel h3 { margin: 24px 0 8px; }
+    #paper-abstract { white-space: pre-line; line-height: 1.7; }
+    #similar-papers {
+      display: grid;
+      grid-auto-flow: column;
+      grid-auto-columns: calc((100% - 48px) / 4);
+      gap: 16px;
+      padding: 6px 7px 12px;
+      margin-inline: -6px;
+      overflow-x: auto;
+      scrollbar-color: var(--wine) var(--ivory);
+    }
+    .similar-card { padding: 14px; gap: 10px; border-radius: 15px; }
+    .similar-card .card-title { font-size: 1rem; }
+    .similar-card .authors { margin: 0; white-space: normal; }
+    .similar-card .publication, .topic-count { margin-top: auto; }
+
+    /* Browse by topic */
+    .topics-intro { margin: 4px 0 18px; }
+    .topic-card { gap: 15px; }
+    .tags { display: flex; flex-wrap: wrap; gap: 7px; }
+    .tag { font-size: .86rem; padding: 4px 10px; }
+    .topic-count { color: var(--muted); font-size: .95rem; }
+
+    /* Viva comparison */
+    #demo-query { color: var(--ink); font-weight: 600; }
+    #demo-note { font-size: .9rem; margin-top: 4px; }
+    #comparison-grid { margin-top: 20px; }
+    .method h3 { font-size: 1.35rem; }
+    .scores { display: grid; grid-template-columns: 1fr 1fr; margin: 15px 0 18px; padding: 12px 0; background: var(--ivory); border-radius: 12px; }
+    .metric { text-align: center; font-size: .88rem; font-weight: 500; color: var(--muted); }
+    .metric + .metric { border-left: 1px solid var(--line); }
+    .value { display: block; font-size: 2rem; line-height: 1.1; color: var(--wine); font-weight: 600; font-variant-numeric: tabular-nums; }
+    .ranking { padding-left: 1.4rem; font-size: .96rem; }
+    .ranking li { padding-left: 4px; }
+    .ranking li + li { margin-top: 12px; }
+    .ranking li::marker { color: var(--wine); font-weight: 600; }
+
+    @media (hover: hover) {
+      #searchBtn:hover { background: var(--ink); border-color: var(--ink); }
+      .details:hover, #close-paper:hover { color: var(--paper); background: var(--wine); }
+      select:hover, button.card:hover { background-color: var(--ivory); }
+      .paper-card:hover, button.card:hover { box-shadow: 2px 2px 0 var(--wine); }
+    }
+    @media (prefers-reduced-motion: no-preference) {
+      .card, button, select, .details { transition: transform .16s ease, box-shadow .16s ease, color .16s ease, background-color .16s ease; }
+      @media (hover: hover) {
+        .paper-card:hover, button.card:hover { transform: translate(2px, 2px); }
+      }
+    }
+    @media (max-width: 1023px) {
+      #similar-papers { grid-auto-columns: 44%; }
+      .card-grid { gap: 18px; }
+      .card { padding: 16px; }
+    }
+    @media (max-width: 879px) {
+      #resultsGrid, #topics-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+      .filter-row { grid-template-columns: 1fr 1fr; }
+      #clusterFilter { grid-column: 1 / -1; }
+    }
+    @media (max-width: 740px) {
+      #comparison-grid { grid-template-columns: 1fr; }
+    }
+    @media (max-width: 600px) {
+      #resultsGrid, #topics-grid, .filter-row { grid-template-columns: 1fr; }
+      .filters { margin-bottom: 32px; }
+      .hero p { font-size: 1rem; }
+      .search-row { flex-direction: column; }
+      #searchInput { flex: auto; }
+      #searchBtn, .details { min-height: 44px; }
+      .details { padding-block: 11px; }
+      #similar-papers { grid-auto-columns: 82%; }
+      .section { margin-top: 40px; }
+      select { font-size: 1rem; }
+    }
+    .brand {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.github-link {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  transition: transform 0.2s ease, opacity 0.2s ease;
+}
+
+.github-link:hover {
+  transform: translateY(-3px) rotate(-8deg);
+  opacity: 0.85;
+}
+
+.github-link:focus-visible {
+  outline: 2px solid var(--paper);
+  outline-offset: 4px;
+  border-radius: 50%;
+}
+  </style>
 </head>
-<body class="bg-white text-black">
+<body>
 
   <!-- Header -->
-  <header class="border-b border-gray-200 px-6 py-4">
-    <div class="max-w-6xl mx-auto flex items-center justify-start">
-      <span class="text-lg font-bold text-black">PaperSearch</span>
-    </div>
-  </header>
+<header>
+  <div class="wrap brand">
+    <span>PaperSearch</span>
 
-  <main class="max-w-6xl mx-auto px-6 py-10">
+    <a
+      href="https://github.com/Mohamedashraf2005/paperfinder-research-discovery"
+      target="_blank"
+      rel="noopener noreferrer"
+      class="github-link"
+      aria-label="View project on GitHub"
+      title="View on GitHub"
+    >
+      <img
+        src="https://cdn.simpleicons.org/github/FFFEFA"
+        alt="GitHub"
+        width="30"
+        height="30"
+      />
+    </a>
+  </div>
+</header>
+
+  <main class="wrap">
 
     <!-- Hero -->
-    <section class="text-center max-w-3xl mx-auto mb-8">
-      <h1 class="text-3xl md:text-4xl font-bold text-black mb-2">Find Related Papers</h1>
-      <p class="text-gray-600 mb-6">Type in plain English what you are looking for.</p>
+    <section class="hero">
+      <h1>Find Related Papers</h1>
+      <p class="muted">Type in plain English what you are looking for.</p>
 
-      <div class="flex flex-col sm:flex-row gap-2">
+      <div class="search-row">
         <input
           id="searchInput"
+          aria-label="Search papers"
           type="text"
           placeholder="e.g. papers about transformers for summarization"
-          class="flex-1 border border-gray-300 rounded px-4 py-3 text-base text-black focus:outline-none focus:border-blue-600"
         />
-        <button
-          id="searchBtn"
-          type="button"
-          class="bg-blue-600 text-white font-medium px-6 py-3 rounded hover:bg-blue-700"
-        >
-          Search
-        </button>
+        <button id="searchBtn" type="button">Search</button>
       </div>
     </section>
 
     <!-- Optional Filters -->
-    <section class="max-w-3xl mx-auto mb-12">
-      <p class="text-xs font-semibold uppercase text-gray-500 mb-2">Optional Filters</p>
-      <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
-        <select id="yearFilter" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black">
+    <section class="filters">
+      <p class="filter-label">Optional Filters</p>
+      <div class="filter-row">
+        <select id="yearFilter" aria-label="Year range">
           <option value="all">Year Range: All (1990-2026)</option>
           <option value="2020-2026">2020 - 2026</option>
           <option value="2015-2019">2015 - 2019</option>
           <option value="1990-2014">1990 - 2014</option>
         </select>
 
-        <select id="venueFilter" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black">
+        <select id="venueFilter" aria-label="Venue">
           <option value="all">Venue: All</option>
           <option value="NAACL">NAACL</option>
           <option value="ACL">ACL</option>
@@ -58,7 +310,7 @@
           <option value="NeurIPS">NeurIPS</option>
         </select>
 
-        <select id="clusterFilter" class="border border-gray-300 rounded px-3 py-2 text-sm bg-white text-black">
+        <select id="clusterFilter" aria-label="Topic cluster">
           <option value="all">Topic Cluster: All Clusters</option>
         </select>
       </div>
@@ -66,12 +318,47 @@
 
     <!-- Results -->
     <section>
-      <div class="flex items-center justify-between border-b border-gray-200 pb-2 mb-6">
-        <h2 class="text-xl font-bold text-black">Results</h2>
-        <span id="resultsCount" class="text-sm text-gray-500"></span>
+      <div class="section-head">
+        <h2>Results</h2>
+        <span id="resultsCount" aria-live="polite" class="muted"></span>
       </div>
 
-      <div id="resultsGrid" class="grid grid-cols-1 md:grid-cols-3 gap-6"></div>
+      <div id="resultsGrid" aria-label="Search results" class="card-grid"></div>
+    </section>
+
+    <!-- Paper details -->
+    <div id="paper-modal" role="dialog" aria-modal="true" aria-labelledby="paper-title" class="hidden">
+      <div id="paper-panel">
+        <div class="modal-head">
+          <h2 id="paper-title" tabindex="-1"></h2>
+          <button id="close-paper" type="button" aria-label="Close paper details">&times;</button>
+        </div>
+        <p id="paper-meta"></p>
+        <h3>Abstract</h3>
+        <p id="paper-abstract"></p>
+        <h3>Similar Papers</h3>
+        <div id="similar-papers"></div>
+      </div>
+    </div>
+
+    <!-- Topics -->
+    <section class="section" aria-labelledby="topics-heading">
+      <div>
+        <h2 id="topics-heading">Browse by Topic</h2>
+        <p class="muted topics-intro">27 research clusters from our clustering model.</p>
+      </div>
+      <div id="topics-grid" class="card-grid"></div>
+    </section>
+
+    <!-- Static viva demonstration -->
+    <section class="section" aria-labelledby="comparison-heading">
+      <div class="section-head">
+        <h2 id="comparison-heading">For Demo: How Search Methods Compare</h2>
+        <span class="badge">For Viva - Not for Real Users</span>
+      </div>
+      <p class="muted">Query: <strong id="demo-query"></strong></p>
+      <p id="demo-note" class="muted" hidden>Lists without supplied rankings show the five sample papers in an illustrative order.</p>
+      <div id="comparison-grid" class="card-grid"></div>
     </section>
 
   </main>
@@ -96,29 +383,152 @@
       });
     }
 
-    // Hook for Mohamed's Modal implementation
+    const modal = document.getElementById("paper-modal");
+    const panel = document.getElementById("paper-panel");
+    const modalTitle = document.getElementById("paper-title");
+    const similarPapers = document.getElementById("similar-papers");
+    const closePaper = document.getElementById("close-paper");
+    const papersById = new Map(PAPERS.map(paper => [String(paper.id), paper]));
+    let modalOpener;
+    let selectedTopic = null;
+
+    function element(tag, classes, text) {
+      const node = document.createElement(tag);
+      node.className = classes;
+      if (text !== undefined) node.textContent = text;
+      return node;
+    }
+
+    function similarCard(paper) {
+      const card = element("button", "card similar-card");
+      card.type = "button";
+      card.append(
+        element("span", "card-title", paper.title),
+        element("span", "authors", paper.authors.join(", ")),
+        element("span", "publication", `${paper.year} • ${paper.venue} • ${paper.citations} citations`)
+      );
+      card.addEventListener("click", () => openPaperModal(paper.id));
+      return card;
+    }
+
     function openPaperModal(paperId) {
-      const paper = PAPERS.find((p) => String(p.id) === String(paperId));
+      const paper = papersById.get(String(paperId));
       if (!paper) return;
-      console.log("openPaperModal:", paper.id, paper.title);
+
+      if (modal.classList.contains("hidden")) {
+        modalOpener = document.activeElement;
+        modal.classList.remove("hidden");
+        document.body.classList.add("overflow-hidden");
+      }
+
+      const cluster = CLUSTERS.find(c => String(c.id) === String(paper.cluster_id));
+      modalTitle.textContent = paper.title;
+      document.getElementById("paper-meta").textContent = [
+        paper.authors.join(", "), paper.year, paper.venue, `${paper.citations} citations`,
+        cluster ? `Cluster ${cluster.id}: ${cluster.label}` : `Cluster ${paper.cluster_id}`
+      ].join(" • ");
+      document.getElementById("paper-abstract").textContent = paper.abstract;
+
+      const related = paper.similar_ids.map(id => papersById.get(String(id))).filter(Boolean).slice(0, 4);
+      similarPapers.replaceChildren(...related.map(similarCard));
+      similarPapers.scrollLeft = 0;
+      panel.scrollTop = 0;
+      modalTitle.focus({ preventScroll: true });
+    }
+
+    function closePaperModal() {
+      modal.classList.add("hidden");
+      document.body.classList.remove("overflow-hidden");
+      modalOpener?.focus({ preventScroll: true });
+    }
+
+    closePaper.addEventListener("click", closePaperModal);
+    modal.addEventListener("click", event => {
+      if (event.target === modal) closePaperModal();
+    });
+    modal.addEventListener("keydown", event => {
+      if (event.key === "Escape") closePaperModal();
+      if (event.key !== "Tab") return;
+      const last = similarPapers.lastElementChild || closePaper;
+      if (event.shiftKey && (event.target === closePaper || event.target === modalTitle)) {
+        event.preventDefault();
+        last.focus();
+      } else if (!event.shiftKey && event.target === last) {
+        event.preventDefault();
+        closePaper.focus();
+      }
+    });
+
+    function renderTopics() {
+      const grid = document.getElementById("topics-grid");
+      for (const cluster of CLUSTERS) {
+        const card = element("button", "card topic-card");
+        card.type = "button";
+        const words = element("span", "tags");
+        for (const word of cluster.top_words) {
+          words.append(element("span", "tag", word));
+        }
+        card.append(
+          element("span", "card-title", cluster.label),
+          words,
+          element("span", "topic-count", `${cluster.paper_count} papers`)
+        );
+        card.addEventListener("click", () => {
+          selectedTopic = cluster;
+          searchInput.value = cluster.label;
+          clusterFilter.value = String(cluster.id);
+          renderResults();
+          resultsGrid.closest("section").scrollIntoView({ block: "start" });
+        });
+        grid.append(card);
+      }
+    }
+
+    function renderComparison() {
+      document.getElementById("demo-query").textContent = COMPARISON.query;
+      const grid = document.getElementById("comparison-grid");
+      // Only used for the empty demo lists. Supplied rankings always take precedence.
+      const methods = [
+        ["Semantic", COMPARISON.semantic, ["5", "3", "2", "1", "4"]],
+        ["TF-IDF", COMPARISON.tfidf, ["2", "1", "5", "4", "3"]],
+        ["BM25", COMPARISON.bm25, ["5", "2", "3", "1", "4"]]
+      ];
+      for (const [name, method, examples] of methods) {
+        const column = element("article", "card method");
+        const scores = element("div", "scores");
+        for (const [metric, score] of [["P@5", method.p_at_5], ["MRR", method.mrr]]) {
+          const stat = element("div", "metric", metric);
+          stat.append(element("span", "value", score.toFixed(2)));
+          scores.append(stat);
+        }
+        const list = element("ol", "ranking");
+        const ranking = method.papers.length ? method.papers : examples;
+        if (!method.papers.length) document.getElementById("demo-note").hidden = false;
+        for (const entry of ranking.slice(0, 5)) {
+          const title = entry.title || papersById.get(String(entry))?.title || entry;
+          list.append(element("li", "", title));
+        }
+        column.append(element("h3", "", name), scores, list);
+        grid.append(column);
+      }
     }
 
     function PaperCard(paper) {
       const authors = Array.isArray(paper.authors) ? paper.authors.join(", ") : "";
       return `
-        <article class="border border-gray-200 rounded p-5 flex flex-col justify-between bg-white">
+        <article class="card paper-card">
           <div>
-            <h3 class="font-bold text-base text-black mb-1" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+            <h3>
               ${paper.title}
             </h3>
-            <p class="text-xs text-gray-600 mb-2 truncate">${authors}</p>
-            <p class="text-xs text-gray-500 mb-3">${paper.year} &bull; ${paper.venue} &bull; ${paper.citations} citations</p>
-            <p class="text-sm text-gray-800 mb-4" style="display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;">
+            <p class="authors">${authors}</p>
+            <p class="publication">${paper.year} &bull; ${paper.venue} &bull; ${paper.citations} citations</p>
+            <p class="excerpt">
               ${paper.abstract}
             </p>
           </div>
           <div>
-            <a href="javascript:void(0)" onclick="openPaperModal('${paper.id}')" class="text-sm font-medium text-blue-600 hover:underline">
+            <a href="javascript:void(0)" onclick="openPaperModal('${paper.id}')" class="details">
               View Details
             </a>
           </div>
@@ -127,7 +537,8 @@
     }
 
     function renderResults() {
-      const q = searchInput.value.trim().toLowerCase();
+      // An auto-filled topic label describes the cluster, not a literal text query.
+      const q = selectedTopic ? "" : searchInput.value.trim().toLowerCase();
       const yearVal = yearFilter.value;
       const venueVal = venueFilter.value;
       const clusterVal = clusterFilter.value;
@@ -154,8 +565,21 @@
       resultsCount.textContent = `${filtered.length} papers`;
       resultsGrid.innerHTML = filtered.length
         ? filtered.map(PaperCard).join("")
-        : `<p class="col-span-full text-sm text-gray-500">No papers match the current filters.</p>`;
+        : `<p class="muted empty">No papers match the current filters.</p>`;
     }
+
+    searchInput.addEventListener("input", () => {
+      if (selectedTopic) {
+        selectedTopic = null;
+        clusterFilter.value = "all";
+      }
+    });
+    clusterFilter.addEventListener("change", () => {
+      if (selectedTopic) {
+        selectedTopic = null;
+        searchInput.value = "";
+      }
+    });
 
     searchBtn.addEventListener("click", renderResults);
     searchInput.addEventListener("keydown", (e) => {
@@ -166,6 +590,8 @@
     clusterFilter.addEventListener("change", renderResults);
 
     initClusterOptions();
+    renderTopics();
+    renderComparison();
     renderResults();
   </script>
 </body>
