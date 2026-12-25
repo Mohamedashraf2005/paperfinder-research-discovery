@@ -1,0 +1,482 @@
+{
+ "0": {
+  "label": "Genomics & Proteomics",
+  "paper_count": 3811,
+  "top_words": [
+   "gene",
+   "protein",
+   "sequence",
+   "genome",
+   "available",
+   "database",
+   "expression",
+   "structure",
+   "biological",
+   "dna"
+  ]
+ },
+ "1": {
+  "label": "Speech & Audio Processing",
+  "paper_count": 2651,
+  "top_words": [
+   "speech",
+   "speaker",
+   "recognition",
+   "acoustic",
+   "sound",
+   "music",
+   "audio",
+   "signal",
+   "feature",
+   "noise"
+  ]
+ },
+ "2": {
+  "label": "Security, Privacy & Protocols",
+  "paper_count": 3805,
+  "top_words": [
+   "security",
+   "attack",
+   "privacy",
+   "protocol",
+   "secure",
+   "network",
+   "key",
+   "service",
+   "authentication",
+   "user"
+  ]
+ },
+ "3": {
+  "label": "Analog & RF Circuits",
+  "paper_count": 1286,
+  "top_words": [
+   "cmos",
+   "voltage",
+   "power",
+   "amplifier",
+   "circuit",
+   "frequency",
+   "low",
+   "noise",
+   "current",
+   "converter"
+  ]
+ },
+ "4": {
+  "label": "Face & Biometric Recognition",
+  "paper_count": 2023,
+  "top_words": [
+   "face",
+   "recognition",
+   "image",
+   "facial",
+   "feature",
+   "character",
+   "video",
+   "human",
+   "biometric",
+   "fingerprint"
+  ]
+ },
+ "5": {
+  "label": "Remote Sensing & SAR Imaging",
+  "paper_count": 2219,
+  "top_words": [
+   "radar",
+   "sar",
+   "image",
+   "surface",
+   "band",
+   "land",
+   "satellite",
+   "resolution",
+   "soil",
+   "hyperspectral"
+  ]
+ },
+ "6": {
+  "label": "Signal Filtering & Estimation",
+  "paper_count": 2462,
+  "top_words": [
+   "filter",
+   "signal",
+   "estimation",
+   "noise",
+   "frequency",
+   "error",
+   "estimate",
+   "matrix",
+   "sensor",
+   "linear"
+  ]
+ },
+ "7": {
+  "label": "Graph Theory & Quantum Math",
+  "paper_count": 3665,
+  "top_words": [
+   "graph",
+   "vertex",
+   "equation",
+   "quantum",
+   "function",
+   "polynomial",
+   "number",
+   "set",
+   "solution",
+   "bound"
+  ]
+ },
+ "8": {
+  "label": "Machine Learning & Clustering",
+  "paper_count": 2397,
+  "top_words": [
+   "learning",
+   "clustering",
+   "classification",
+   "classifier",
+   "kernel",
+   "feature",
+   "class",
+   "set",
+   "cluster",
+   "machine"
+  ]
+ },
+ "9": {
+  "label": "Multi-Agent Optimization & Games",
+  "paper_count": 5479,
+  "top_words": [
+   "agent",
+   "optimization",
+   "decision",
+   "game",
+   "solution",
+   "simulation",
+   "cost",
+   "optimal",
+   "strategy",
+   "market"
+  ]
+ },
+ "10": {
+  "label": "Fuzzy & Spiking Neural Nets",
+  "paper_count": 2354,
+  "top_words": [
+   "fuzzy",
+   "neural",
+   "network",
+   "neuron",
+   "learning",
+   "rule",
+   "set",
+   "function",
+   "input",
+   "spike"
+  ]
+ },
+ "11": {
+  "label": "Medical & Brain Imaging",
+  "paper_count": 2875,
+  "top_words": [
+   "image",
+   "brain",
+   "segmentation",
+   "imaging",
+   "tissue",
+   "registration",
+   "signal",
+   "patient",
+   "mri",
+   "analysis"
+  ]
+ },
+ "12": {
+  "label": "Video Coding & Watermarking",
+  "paper_count": 2235,
+  "top_words": [
+   "coding",
+   "image",
+   "video",
+   "compression",
+   "motion",
+   "bit",
+   "block",
+   "watermarking",
+   "rate",
+   "frame"
+  ]
+ },
+ "13": {
+  "label": "3D Vision & Object Tracking",
+  "paper_count": 5410,
+  "top_words": [
+   "image",
+   "camera",
+   "object",
+   "surface",
+   "motion",
+   "tracking",
+   "shape",
+   "point",
+   "scene",
+   "color"
+  ]
+ },
+ "14": {
+  "label": "Content-Based Retrieval & Vision",
+  "paper_count": 2329,
+  "top_words": [
+   "image",
+   "feature",
+   "object",
+   "retrieval",
+   "segmentation",
+   "video",
+   "texture",
+   "visual",
+   "color",
+   "detection"
+  ]
+ },
+ "15": {
+  "label": "Distributed, Grid & Cloud Systems",
+  "paper_count": 3958,
+  "top_words": [
+   "peer",
+   "service",
+   "network",
+   "resource",
+   "grid",
+   "server",
+   "distributed",
+   "cloud",
+   "storage",
+   "computing"
+  ]
+ },
+ "16": {
+  "label": "Information Retrieval & Web Search",
+  "paper_count": 4720,
+  "top_words": [
+   "document",
+   "web",
+   "query",
+   "text",
+   "information",
+   "user",
+   "search",
+   "language",
+   "word",
+   "semantic"
+  ]
+ },
+ "17": {
+  "label": "Network Traffic & Routing",
+  "paper_count": 2726,
+  "top_words": [
+   "network",
+   "traffic",
+   "packet",
+   "routing",
+   "service",
+   "tcp",
+   "queue",
+   "bandwidth",
+   "delay",
+   "path"
+  ]
+ },
+ "18": {
+  "label": "Educational Technology & E-Learning",
+  "paper_count": 3801,
+  "top_words": [
+   "learning",
+   "student",
+   "course",
+   "design",
+   "user",
+   "game",
+   "computer",
+   "education",
+   "technology",
+   "teaching"
+  ]
+ },
+ "19": {
+  "label": "VLSI Testing & Fault Diagnosis",
+  "paper_count": 1221,
+  "top_words": [
+   "test",
+   "fault",
+   "circuit",
+   "scan",
+   "testing",
+   "design",
+   "bist",
+   "pattern",
+   "testability",
+   "generation"
+  ]
+ },
+ "20": {
+  "label": "Knowledge Management & Social Info",
+  "paper_count": 3707,
+  "top_words": [
+   "information",
+   "knowledge",
+   "user",
+   "research",
+   "technology",
+   "social",
+   "service",
+   "management",
+   "context",
+   "business"
+  ]
+ },
+ "21": {
+  "label": "Digital Logic & Timing Design",
+  "paper_count": 2380,
+  "top_words": [
+   "circuit",
+   "power",
+   "design",
+   "gate",
+   "delay",
+   "chip",
+   "logic",
+   "clock",
+   "cmos",
+   "timing"
+  ]
+ },
+ "22": {
+  "label": "Computer Architecture & Memory",
+  "paper_count": 4328,
+  "top_words": [
+   "processor",
+   "memory",
+   "cache",
+   "hardware",
+   "parallel",
+   "architecture",
+   "design",
+   "instruction",
+   "core",
+   "chip"
+  ]
+ },
+ "23": {
+  "label": "Robotics & Manipulation",
+  "paper_count": 4461,
+  "top_words": [
+   "robot",
+   "control",
+   "force",
+   "motion",
+   "manipulator",
+   "task",
+   "sensor",
+   "human",
+   "robotic",
+   "planning"
+  ]
+ },
+ "24": {
+  "label": "Nonlinear & Fuzzy Control Systems",
+  "paper_count": 2864,
+  "top_words": [
+   "control",
+   "controller",
+   "stability",
+   "nonlinear",
+   "linear",
+   "converter",
+   "fuzzy",
+   "output",
+   "state",
+   "condition"
+  ]
+ },
+ "25": {
+  "label": "Program Analysis & Verification",
+  "paper_count": 4815,
+  "top_words": [
+   "program",
+   "language",
+   "logic",
+   "test",
+   "testing",
+   "specification",
+   "software",
+   "query",
+   "analysis",
+   "real"
+  ]
+ },
+ "26": {
+  "label": "Software Engineering & Workflows",
+  "paper_count": 4743,
+  "top_words": [
+   "software",
+   "service",
+   "process",
+   "development",
+   "web",
+   "business",
+   "requirement",
+   "project",
+   "component",
+   "design"
+  ]
+ },
+ "27": {
+  "label": "Wireless Sensor & Ad-Hoc Networks",
+  "paper_count": 4918,
+  "top_words": [
+   "network",
+   "wireless",
+   "sensor",
+   "node",
+   "protocol",
+   "energy",
+   "routing",
+   "packet",
+   "mobile",
+   "transmission"
+  ]
+ },
+ "28": {
+  "label": "Channel Coding & OFDM Receivers",
+  "paper_count": 3175,
+  "top_words": [
+   "code",
+   "channel",
+   "decoding",
+   "receiver",
+   "ofdm",
+   "error",
+   "frequency",
+   "signal",
+   "symbol",
+   "complexity"
+  ]
+ },
+ "29": {
+  "label": "MIMO, Relaying & Fading Channels",
+  "paper_count": 3174,
+  "top_words": [
+   "channel",
+   "relay",
+   "antenna",
+   "interference",
+   "mimo",
+   "fading",
+   "scheme",
+   "power",
+   "user",
+   "capacity"
+  ]
+ }
+}

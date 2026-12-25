@@ -1,0 +1,11 @@
+fastapi
+uvicorn
+numpy
+pandas
+pyarrow
+scikit-learn
+rank-bm25
+sentence-transformers
+# tests only
+pytest
+httpx
