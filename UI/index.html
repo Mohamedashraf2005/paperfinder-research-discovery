@@ -223,55 +223,24 @@
       .section { margin-top: 40px; }
       select { font-size: 1rem; }
     }
-    .brand {
-  display: flex;
-  align-items: center;
-  justify-content: space-between;
-}
-
-.github-link {
-  display: flex;
-  align-items: center;
-  justify-content: center;
-  transition: transform 0.2s ease, opacity 0.2s ease;
-}
-
-.github-link:hover {
-  transform: translateY(-3px) rotate(-8deg);
-  opacity: 0.85;
-}
-
-.github-link:focus-visible {
-  outline: 2px solid var(--paper);
-  outline-offset: 4px;
-  border-radius: 50%;
-}
+  .brand {display:flex;align-items:center;justify-content:space-between}
+    .brand img {display:block}
+    .ranking button {text-align:left}
+    .ranking button:hover {text-decoration:underline}
+    #more {margin-top:16px}
+    [hidden] {display:none!important}
+    @media(min-width:850px){.filter-row {grid-template-columns:repeat(4,minmax(0,1fr))}}
   </style>
 </head>
 <body>
 
   <!-- Header -->
-<header>
-  <div class="wrap brand">
-    <span>PaperSearch</span>
-
-    <a
-      href="https://github.com/Mohamedashraf2005/paperfinder-research-discovery"
-      target="_blank"
-      rel="noopener noreferrer"
-      class="github-link"
-      aria-label="View project on GitHub"
-      title="View on GitHub"
-    >
-      <img
-        src="https://cdn.simpleicons.org/github/FFFEFA"
-        alt="GitHub"
-        width="30"
-        height="30"
-      />
-    </a>
-  </div>
-</header>
+  <header>
+    <div class="wrap brand">
+      <span>PaperSearch</span>
+      <a href="https://github.com/Mohamedashraf2005/paperfinder-research-discovery" target="_blank" rel="noopener noreferrer" aria-label="View project on GitHub"><img src="https://cdn.simpleicons.org/github/FFFEFA" alt="GitHub" width="30" height="30"></a>
+    </div>
+  </header>
 
   <main class="wrap">
 
@@ -282,7 +251,7 @@
 
       <div class="search-row">
         <input
-          id="searchInput"
+          id="searchInput" maxlength="500"
           aria-label="Search papers"
           type="text"
           placeholder="e.g. papers about transformers for summarization"
@@ -295,8 +264,14 @@
     <section class="filters">
       <p class="filter-label">Optional Filters</p>
       <div class="filter-row">
+        <select id="method" aria-label="Search method">
+          <option value="hybrid">Hybrid</option>
+          <option value="semantic">Semantic</option>
+          <option value="bm25">BM25</option>
+          <option value="tfidf">TF-IDF</option>
+        </select>
         <select id="yearFilter" aria-label="Year range">
-          <option value="all">Year Range: All (1990-2026)</option>
+          <option value="all">All years</option>
           <option value="2020-2026">2020 - 2026</option>
           <option value="2015-2019">2015 - 2019</option>
           <option value="1990-2014">1990 - 2014</option>
@@ -304,10 +279,6 @@
 
         <select id="venueFilter" aria-label="Venue">
           <option value="all">Venue: All</option>
-          <option value="NAACL">NAACL</option>
-          <option value="ACL">ACL</option>
-          <option value="EMNLP">EMNLP</option>
-          <option value="NeurIPS">NeurIPS</option>
         </select>
 
         <select id="clusterFilter" aria-label="Topic cluster">
@@ -324,6 +295,7 @@
       </div>
 
       <div id="resultsGrid" aria-label="Search results" class="card-grid"></div>
+      <button class="details" id="more" hidden>Load more</button>
     </section>
 
     <!-- Paper details -->
@@ -345,26 +317,42 @@
     <section class="section" aria-labelledby="topics-heading">
       <div>
         <h2 id="topics-heading">Browse by Topic</h2>
-        <p class="muted topics-intro">27 research clusters from our clustering model.</p>
+        <p class="muted topics-intro">Loading topics…</p>
       </div>
       <div id="topics-grid" class="card-grid"></div>
     </section>
 
-    <!-- Static viva demonstration -->
     <section class="section" aria-labelledby="comparison-heading">
       <div class="section-head">
-        <h2 id="comparison-heading">For Demo: How Search Methods Compare</h2>
-        <span class="badge">For Viva - Not for Real Users</span>
+        <h2 id="comparison-heading">How Search Methods Compare</h2>
+        <button class="details" id="compare" disabled>Compare top 5</button>
       </div>
-      <p class="muted">Query: <strong id="demo-query"></strong></p>
-      <p id="demo-note" class="muted" hidden>Lists without supplied rankings show the five sample papers in an illustrative order.</p>
+      <p id="demo-query" aria-live="polite">Run a search to compare rankings across the full collection.</p>
+      <p id="demo-note" class="muted" hidden>Comparison ignores filters. P@5 and MRR require relevance judgments.</p>
       <div id="comparison-grid" class="card-grid"></div>
     </section>
-
   </main>
-
-  <script src="mock.js"></script>
   <script>
+    const API = "http://127.0.0.1:8000/api";
+    const byId = id => document.getElementById(id);
+    const more = byId("more");
+    const compare = byId("compare");
+    const rankings = byId("comparison-grid");
+    const caption = byId("demo-query");
+    let clusters = [], searchRequest, detailRequest, compareRequest, query = "";
+
+    async function get(path, params = {}, signal) {
+      const url = new URL(API + path);
+      url.search = new URLSearchParams(params);
+      const response = await fetch(url, {signal});
+      if (!response.ok) throw new Error("API returned HTTP " + response.status);
+      return response.json();
+    }
+
+    function message(error) {
+      return error instanceof TypeError ? "Cannot reach PaperFinder. Check the API on port 8000 and try again." : error.message;
+    }
+
     const searchInput = document.getElementById("searchInput");
     const searchBtn = document.getElementById("searchBtn");
     const yearFilter = document.getElementById("yearFilter");
@@ -373,24 +361,12 @@
     const resultsGrid = document.getElementById("resultsGrid");
     const resultsCount = document.getElementById("resultsCount");
 
-    function initClusterOptions() {
-      if (typeof CLUSTERS === "undefined") return;
-      CLUSTERS.forEach((cluster) => {
-        const option = document.createElement("option");
-        option.value = String(cluster.id);
-        option.textContent = `Cluster ${cluster.id}: ${cluster.label}`;
-        clusterFilter.appendChild(option);
-      });
-    }
-
     const modal = document.getElementById("paper-modal");
     const panel = document.getElementById("paper-panel");
     const modalTitle = document.getElementById("paper-title");
     const similarPapers = document.getElementById("similar-papers");
     const closePaper = document.getElementById("close-paper");
-    const papersById = new Map(PAPERS.map(paper => [String(paper.id), paper]));
     let modalOpener;
-    let selectedTopic = null;
 
     function element(tag, classes, text) {
       const node = document.createElement(tag);
@@ -411,32 +387,48 @@
       return card;
     }
 
-    function openPaperModal(paperId) {
-      const paper = papersById.get(String(paperId));
-      if (!paper) return;
-
+    async function openPaperModal(id) {
+      detailRequest?.abort();
+      detailRequest = new AbortController();
+      const {signal} = detailRequest;
+      const path = "/papers/" + encodeURIComponent(id);
       if (modal.classList.contains("hidden")) {
         modalOpener = document.activeElement;
         modal.classList.remove("hidden");
         document.body.classList.add("overflow-hidden");
       }
 
-      const cluster = CLUSTERS.find(c => String(c.id) === String(paper.cluster_id));
-      modalTitle.textContent = paper.title;
-      document.getElementById("paper-meta").textContent = [
-        paper.authors.join(", "), paper.year, paper.venue, `${paper.citations} citations`,
-        cluster ? `Cluster ${cluster.id}: ${cluster.label}` : `Cluster ${paper.cluster_id}`
-      ].join(" • ");
-      document.getElementById("paper-abstract").textContent = paper.abstract;
-
-      const related = paper.similar_ids.map(id => papersById.get(String(id))).filter(Boolean).slice(0, 4);
-      similarPapers.replaceChildren(...related.map(similarCard));
-      similarPapers.scrollLeft = 0;
-      panel.scrollTop = 0;
-      modalTitle.focus({ preventScroll: true });
+      modalTitle.textContent = "Loading paper…";
+      byId("paper-meta").textContent = "";
+      byId("paper-abstract").textContent = "";
+      similarPapers.replaceChildren();
+      panel.scrollTop = similarPapers.scrollLeft = 0;
+      modalTitle.focus({preventScroll:true});
+      try {
+        const paper = await get(path, {}, signal);
+        if (signal.aborted) return;
+        const topic = clusters.find(c => c.id === paper.cluster_id);
+        modalTitle.textContent = paper.title;
+        byId("paper-meta").textContent = [paper.authors.join(", "), paper.year, paper.venue,
+          paper.citations + " citations", topic?.label ?? "Cluster " + paper.cluster_id].join(" • ");
+        byId("paper-abstract").textContent = paper.abstract || "No abstract available.";
+      } catch (error) {
+        if (!signal.aborted) modalTitle.textContent = message(error);
+        return;
+      }
+      similarPapers.textContent = "Loading similar papers…";
+      try {
+        const related = await get(path + "/similar", {top_k:4}, signal);
+        if (signal.aborted) return;
+        similarPapers.replaceChildren(...related.map(similarCard));
+        if (!related.length) similarPapers.textContent = "No related papers found.";
+      } catch (error) {
+        if (!signal.aborted) similarPapers.textContent = message(error);
+      }
     }
 
     function closePaperModal() {
+      detailRequest?.abort();
       modal.classList.add("hidden");
       document.body.classList.remove("overflow-hidden");
       modalOpener?.focus({ preventScroll: true });
@@ -461,7 +453,7 @@
 
     function renderTopics() {
       const grid = document.getElementById("topics-grid");
-      for (const cluster of CLUSTERS) {
+      for (const cluster of clusters) {
         const card = element("button", "card topic-card");
         card.type = "button";
         const words = element("span", "tags");
@@ -474,8 +466,8 @@
           element("span", "topic-count", `${cluster.paper_count} papers`)
         );
         card.addEventListener("click", () => {
-          selectedTopic = cluster;
-          searchInput.value = cluster.label;
+          searchInput.value = "";
+          yearFilter.value = venueFilter.value = "all";
           clusterFilter.value = String(cluster.id);
           renderResults();
           resultsGrid.closest("section").scrollIntoView({ block: "start" });
@@ -484,115 +476,141 @@
       }
     }
 
-    function renderComparison() {
-      document.getElementById("demo-query").textContent = COMPARISON.query;
-      const grid = document.getElementById("comparison-grid");
-      // Only used for the empty demo lists. Supplied rankings always take precedence.
-      const methods = [
-        ["Semantic", COMPARISON.semantic, ["5", "3", "2", "1", "4"]],
-        ["TF-IDF", COMPARISON.tfidf, ["2", "1", "5", "4", "3"]],
-        ["BM25", COMPARISON.bm25, ["5", "2", "3", "1", "4"]]
-      ];
-      for (const [name, method, examples] of methods) {
-        const column = element("article", "card method");
-        const scores = element("div", "scores");
-        for (const [metric, score] of [["P@5", method.p_at_5], ["MRR", method.mrr]]) {
-          const stat = element("div", "metric", metric);
-          stat.append(element("span", "value", score.toFixed(2)));
-          scores.append(stat);
-        }
-        const list = element("ol", "ranking");
-        const ranking = method.papers.length ? method.papers : examples;
-        if (!method.papers.length) document.getElementById("demo-note").hidden = false;
-        for (const entry of ranking.slice(0, 5)) {
-          const title = entry.title || papersById.get(String(entry))?.title || entry;
-          list.append(element("li", "", title));
-        }
-        column.append(element("h3", "", name), scores, list);
-        grid.append(column);
-      }
+    function paperCard(paper) {
+      const card = element("article", "card paper-card");
+      const body = element("div", "");
+      body.append(element("h3", "", paper.title),
+        element("p", "authors", paper.authors.join(", ")),
+        element("p", "publication", [paper.year, paper.venue, paper.citations + " citations"].join(" • ")),
+        element("p", "excerpt", paper.abstract));
+      const details = element("button", "details", "View Details");
+      details.addEventListener("click", () => openPaperModal(paper.id));
+      const footer = element("div", "");
+      footer.append(details);
+      card.append(body, footer);
+      return card;
     }
 
-    function PaperCard(paper) {
-      const authors = Array.isArray(paper.authors) ? paper.authors.join(", ") : "";
-      return `
-        <article class="card paper-card">
-          <div>
-            <h3>
-              ${paper.title}
-            </h3>
-            <p class="authors">${authors}</p>
-            <p class="publication">${paper.year} &bull; ${paper.venue} &bull; ${paper.citations} citations</p>
-            <p class="excerpt">
-              ${paper.abstract}
-            </p>
-          </div>
-          <div>
-            <a href="javascript:void(0)" onclick="openPaperModal('${paper.id}')" class="details">
-              View Details
-            </a>
-          </div>
-        </article>
-      `;
-    }
-
-    function renderResults() {
-      // An auto-filled topic label describes the cluster, not a literal text query.
-      const q = selectedTopic ? "" : searchInput.value.trim().toLowerCase();
-      const yearVal = yearFilter.value;
-      const venueVal = venueFilter.value;
-      const clusterVal = clusterFilter.value;
-
-      const filtered = PAPERS.filter((paper) => {
-        const matchQuery =
-          !q ||
-          paper.title.toLowerCase().includes(q) ||
-          paper.abstract.toLowerCase().includes(q) ||
-          paper.authors.join(" ").toLowerCase().includes(q);
-
-        let matchYear = true;
-        if (yearVal !== "all") {
-          const [minY, maxY] = yearVal.split("-").map(Number);
-          matchYear = paper.year >= minY && paper.year <= maxY;
+    compare.onclick = async () => {
+      compareRequest?.abort();
+      compareRequest = new AbortController();
+      const {signal} = compareRequest;
+      compare.disabled = true;
+      rankings.replaceChildren();
+      caption.textContent = "Comparing methods…";
+      try {
+        const data = await get("/compare", {q:query}, signal);
+        if (signal.aborted) return;
+        caption.textContent = data.query;
+        byId("demo-note").hidden = false;
+        for (const [key,name] of Object.entries({semantic:"Semantic",tfidf:"TF-IDF",bm25:"BM25"})) {
+          const column = element("article","card method");
+          const scores = element("div","scores");
+          const method = data[key];
+          for (const [label,value] of [["P@5",method.p_at_5],["MRR",method.mrr]]) {
+            const stat = element("div","metric",label);
+            stat.append(element("span","value",Number.isFinite(value) ? value.toFixed(2) : "N/A"));
+            scores.append(stat);
+          }
+          const list = element("ol","ranking");
+          for (const paper of method.papers) {
+            const item = element("li","");
+            const link = element("button","",paper.title);
+            link.onclick = () => openPaperModal(paper.id);
+            item.append(link);
+            list.append(item);
+          }
+          column.append(element("h3","",name),scores,list);
+          rankings.append(column);
         }
+      } catch (error) {
+        if (!signal.aborted) caption.textContent = message(error);
+      } finally {
+        if (!signal.aborted) compare.disabled = false;
+      }
+    };
 
-        const matchVenue = venueVal === "all" || paper.venue === venueVal;
-        const matchCluster = clusterVal === "all" || String(paper.cluster_id) === clusterVal;
-
-        return matchQuery && matchYear && matchVenue && matchCluster;
-      });
-
-      resultsCount.textContent = `${filtered.length} papers`;
-      resultsGrid.innerHTML = filtered.length
-        ? filtered.map(PaperCard).join("")
-        : `<p class="muted empty">No papers match the current filters.</p>`;
+    async function renderResults() {
+      searchRequest?.abort();
+      compareRequest?.abort();
+      searchRequest = new AbortController();
+      const {signal} = searchRequest;
+      query = searchInput.value.trim();
+      const cluster = clusterFilter.value;
+      const venue = venueFilter.value;
+      const years = yearFilter.value;
+      compare.disabled = true;
+      byId("demo-note").hidden = more.hidden = true;
+      rankings.replaceChildren();
+      caption.textContent = "Run a search to compare rankings across the full collection.";
+      resultsCount.textContent = "";
+      resultsGrid.replaceChildren();
+      const hint = text => resultsGrid.replaceChildren(element("p","muted empty",text));
+      if (!query && (venue !== "all" || years !== "all")) {
+        return hint("Enter a query to use year and venue filters.");
+      }
+      if (!query && cluster === "all") return hint("Enter a query or select a topic below.");
+      let offset = 0;
+      async function load() {
+        more.hidden = true;
+        resultsCount.textContent = "Loading…";
+        try {
+          let data;
+          if (query) {
+            const params = {q:query, method:byId("method").value, top_k:12};
+            if (cluster !== "all") params.cluster = cluster;
+            if (venue !== "all") params.venue = venue;
+            if (years !== "all") [params.year_min,params.year_max] = years.split("-");
+            data = await get("/search", params, signal);
+          } else {
+            data = await get("/clusters/" + cluster + "/papers", {limit:12,offset}, signal);
+          }
+          if (signal.aborted) return;
+          resultsGrid.append(...data.results.map(paperCard));
+          offset += data.results.length;
+          if (!offset) hint("No matching papers found.");
+          resultsCount.textContent = query ? offset + " returned" : offset + " of " + data.total;
+          more.hidden = !!query || !data.results.length || offset >= data.total;
+          if (query) {
+            compare.disabled = false;
+            caption.textContent = "Compare unfiltered rankings for “" + query + "”";
+          }
+        } catch (error) {
+          if (signal.aborted) return;
+          resultsCount.textContent = "";
+          if (!offset) hint(message(error));
+          else {
+            resultsCount.textContent = "Could not load more. Try again.";
+            more.hidden = false;
+          }
+        }
+      }
+      more.onclick = load;
+      await load();
     }
 
-    searchInput.addEventListener("input", () => {
-      if (selectedTopic) {
-        selectedTopic = null;
-        clusterFilter.value = "all";
-      }
-    });
-    clusterFilter.addEventListener("change", () => {
-      if (selectedTopic) {
-        selectedTopic = null;
-        searchInput.value = "";
-      }
-    });
+    searchBtn.onclick = renderResults;
+    searchInput.onkeydown = event => {
+      if (event.key === "Enter") renderResults();
+    };
+    searchInput.oninput = () => {
+      if (!searchInput.value.trim()) renderResults();
+    };
+    for (const control of [yearFilter,venueFilter,clusterFilter,byId("method")]) {
+      control.onchange = renderResults;
+    }
 
-    searchBtn.addEventListener("click", renderResults);
-    searchInput.addEventListener("keydown", (e) => {
-      if (e.key === "Enter") renderResults();
-    });
-    yearFilter.addEventListener("change", renderResults);
-    venueFilter.addEventListener("change", renderResults);
-    clusterFilter.addEventListener("change", renderResults);
-
-    initClusterOptions();
-    renderTopics();
-    renderComparison();
     renderResults();
+    const intro = document.querySelector(".topics-intro");
+    get("/clusters").then(data => {
+      clusters = data;
+      intro.textContent = clusters.length + " research clusters. Select a topic to browse by citations and clear search filters.";
+      for (const c of clusters) clusterFilter.add(new Option(c.label,String(c.id)));
+      renderTopics();
+    }).catch(error => { intro.textContent = message(error) + " Reload to retry."; });
+    get("/venues",{limit:200}).then(data => {
+      for (const v of data) venueFilter.add(new Option(v.venue,v.venue));
+    }).catch(() => { venueFilter.options[0].textContent = "Venues unavailable"; });
   </script>
 </body>
 </html>
